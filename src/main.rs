@@ -1325,15 +1325,20 @@ async fn process_driver(
         }
     }
 
-    // The driver's GitHub repo: the first GitHub source, regardless of where it
-    // appears in `urls` (e.g. bigquery lists PyPI first). PyPI-only drivers
-    // have no repo, so these are None rather than a made-up owner.
+    // The driver's GitHub repo: the explicit `repo` config key if set (e.g.
+    // PyPI-only drivers built in apache/arrow-adbc), else the first GitHub
+    // source, regardless of where it appears in `urls` (e.g. bigquery lists
+    // PyPI first). Drivers with neither get None rather than a made-up owner.
     let (repo_owner, repo_name) = driver
-        .sources
-        .iter()
-        .find_map(|source| match source {
-            models::DriverSource::GitHub { owner, repo } => Some((owner.clone(), repo.clone())),
-            models::DriverSource::PyPI { .. } => None,
+        .repo
+        .clone()
+        .or_else(|| {
+            driver.sources.iter().find_map(|source| match source {
+                models::DriverSource::GitHub { owner, repo } => {
+                    Some((owner.clone(), repo.clone()))
+                }
+                models::DriverSource::PyPI { .. } => None,
+            })
         })
         .unzip();
 

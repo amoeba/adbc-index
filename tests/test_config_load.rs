@@ -90,3 +90,20 @@ fn test_load_drivers_toml() {
 
     println!("✓ DuckDB artifact filtering configured correctly!");
 }
+
+#[test]
+fn test_pypi_only_arrow_adbc_drivers_have_repo() {
+    let cfg = config::load_config(&PathBuf::from("drivers.toml")).expect("Failed to load config");
+    for name in ["flightsql", "postgresql", "sqlite"] {
+        let driver = cfg
+            .drivers
+            .iter()
+            .find(|d| d.name == name)
+            .unwrap_or_else(|| panic!("{name} driver not found"));
+        assert_eq!(
+            driver.repo,
+            Some(("apache".to_string(), "arrow-adbc".to_string())),
+            "{name} should point at apache/arrow-adbc"
+        );
+    }
+}

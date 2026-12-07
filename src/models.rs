@@ -33,6 +33,9 @@ pub struct DriverConfig {
     pub version_req: Option<semver::VersionReq>,
     pub artifact_filter: Option<Vec<String>>,
     pub language: Option<String>,
+    /// Explicit GitHub (owner, repo) from the `repo` config key. Overrides the
+    /// GitHub repo otherwise taken from `sources`.
+    pub repo: Option<(String, String)>,
 }
 
 /// Registry assumed when a driver doesn't specify one.
@@ -372,6 +375,7 @@ mod tests {
             version_req: None,
             artifact_filter: Some(vec!["lib*".to_string()]),
             language: None,
+            repo: None,
         };
 
         assert!(config.matches_artifact("libduckdb.so"));
@@ -393,6 +397,7 @@ mod tests {
             version_req: None,
             artifact_filter: Some(vec!["*.zip".to_string()]),
             language: None,
+            repo: None,
         };
 
         assert!(config.matches_artifact("libduckdb-osx-universal.zip"));
@@ -414,6 +419,7 @@ mod tests {
             version_req: None,
             artifact_filter: Some(vec!["*linux*".to_string()]),
             language: None,
+            repo: None,
         };
 
         assert!(config.matches_artifact("libduckdb-linux-amd64.zip"));
@@ -435,6 +441,7 @@ mod tests {
             version_req: None,
             artifact_filter: Some(vec!["libduckdb-*.zip".to_string()]),
             language: None,
+            repo: None,
         };
 
         assert!(config.matches_artifact("libduckdb-osx-universal.zip"));
@@ -456,6 +463,7 @@ mod tests {
             version_req: None,
             artifact_filter: None,
             language: None,
+            repo: None,
         };
 
         // No filter means everything matches

@@ -44,6 +44,11 @@ struct DetailedDriverConfig {
     artifact_filter: Option<StringOrVec>,
     #[serde(default)]
     language: Option<String>,
+    /// GitHub repo URL for drivers whose sources aren't GitHub (e.g. PyPI-only
+    /// drivers built in apache/arrow-adbc). Only used for drivers.parquet's
+    /// repo_owner/repo_name; nothing is downloaded from it.
+    #[serde(default)]
+    repo: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -65,8 +70,8 @@ pub fn load_config(path: &Path) -> Result<Config> {
 
     for (id, driver_value) in config.drivers {
         let name = id.as_str();
-        let (urls, version_req, artifact_filter, language, driver_name, registry) = match driver_value {
-            DriverValue::Simple(url) => (vec![url], None, None, None, None, None),
+        let (urls, version_req, artifact_filter, language, driver_name, registry, repo_url) = match driver_value {
+            DriverValue::Simple(url) => (vec![url], None, None, None, None, None, None),
             DriverValue::Detailed(detailed) => {
                 let version_req = if let Some(version_str) = &detailed.version {
                     Some(semver::VersionReq::parse(version_str).map_err(|e| {
@@ -93,6 +98,7 @@ pub fn load_config(path: &Path) -> Result<Config> {
                     detailed.language,
                     detailed.name,
                     detailed.registry,
+                    detailed.repo,
                 )
             }
         };
@@ -102,6 +108,10 @@ pub fn load_config(path: &Path) -> Result<Config> {
         for url in urls {
             sources.push(parse_driver_url(&url)?);
         }
+
+        let repo = repo_url
+            .map(|url| parse_github_url(url.trim_end_matches('/')))
+            .transpose()?;
 
         let driver_name = driver_name.unwrap_or_else(|| id.clone());
         let registry = registry.unwrap_or_else(|| DEFAULT_REGISTRY.to_string());
@@ -114,6 +124,7 @@ pub fn load_config(path: &Path) -> Result<Config> {
             version_req,
             artifact_filter,
             language,
+            repo,
         });
     }
 
