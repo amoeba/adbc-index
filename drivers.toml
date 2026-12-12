@@ -155,3 +155,10 @@ language = "go"
 urls = ["https://github.com/chdb-io/chdb-core"]
 artifact_filter = "*-libchdb.tar.gz"
 language = "c++"
+
+
+[drivers.athena]
+urls = ["# TODO: add source URL"]
+
+[drivers.singdata]
+urls = ["# TODO: add source URL"]
